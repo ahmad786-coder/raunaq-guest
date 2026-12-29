@@ -1595,6 +1595,50 @@
       return file;
     }
 
+    function isRetryableError(err) {
+      if (!err || err.noRetry) return false;
+      const status = typeof err.status === "number" ? err.status : 0;
+      if (status >= 400 && status < 500 && status !== 408 && status !== 429) return false;
+      const code = String(err.code || "");
+      if (
+        code.startsWith("EVENT_") ||
+        code === "GLOBAL_STORAGE_FULL" ||
+        code === "INVALID_REQUEST" ||
+        code === "INVALID_KIND" ||
+        code === "DISALLOWED_MIME" ||
+        code === "PHOTO_TOO_LARGE" ||
+        code === "VIDEO_TOO_LARGE" ||
+        code === "AUDIO_TOO_LARGE" ||
+        code === "UPLOAD_WINDOW_CLOSED" ||
+        code === "OBJECT_NOT_FOUND" ||
+        code === "SIZE_MISMATCH"
+      ) {
+        return false;
+      }
+      return true;
+    }
+
+    async function withRetry(fn, opts = {}) {
+      const maxAttempts = opts.maxAttempts || 3;
+      const baseDelayMs = opts.baseDelayMs || 600;
+      let lastErr = null;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          return await fn(attempt);
+        } catch (err) {
+          lastErr = err;
+          if (attempt >= maxAttempts || !isRetryableError(err)) {
+            throw err;
+          }
+          if (opts.onRetry) opts.onRetry(attempt, err);
+          const jitter = Math.floor(Math.random() * 250);
+          const delayMs = baseDelayMs * Math.pow(2, attempt - 1) + jitter;
+          await new Promise(r => setTimeout(r, delayMs));
+        }
+      }
+      throw lastErr;
+    }
+
     async function uploadItem(item) {
       item.state = "uploading";
       item.progress = 0;
@@ -1621,28 +1665,39 @@
             item.size = strippedFile.size;
           }
         }
-        // Step 1: Sign
-        const signRes = await fetch(`${API_BASE}/sign-upload`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            token: guestToken,
-            functionId,
-            ...(side ? { side } : {}),
-            fileName: item.fileName || item.name,
-            mime: item.mime,
-            sizeBytes: item.size,
-            kind: item.kind,
-            uploaderKey: uploaderKey,
-          })
+        // Step 1: Sign (auto-retries transient network / 5xx errors with exponential backoff)
+        const signData = await withRetry(async () => {
+          const signRes = await fetch(`${API_BASE}/sign-upload`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              token: guestToken,
+              functionId,
+              ...(side ? { side } : {}),
+              fileName: item.fileName || item.name,
+              mime: item.mime,
+              sizeBytes: item.size,
+              kind: item.kind,
+              uploaderKey: uploaderKey,
+            })
+          });
+          const data = await signRes.json().catch(() => ({}));
+          if (!signRes.ok) {
+            const err = new Error(data.error || `Failed to sign upload (${signRes.status})`);
+            err.code = data.code;
+            err.status = signRes.status;
+            if (signRes.status >= 400 && signRes.status < 500 && signRes.status !== 408 && signRes.status !== 429) {
+              err.noRetry = true;
+            }
+            throw err;
+          }
+          return data;
+        }, {
+          onRetry: () => {
+            item.state = "retrying";
+            renderQueue();
+          },
         });
-
-        const signData = await signRes.json();
-        if (!signRes.ok) {
-          const err = new Error(signData.error || "Failed to sign upload");
-          err.code = signData.code;
-          throw err;
-        }
 
         item.storageKey = signData.storageKey;
 
@@ -1732,7 +1787,7 @@
     }
 
     function uploadSinglePart(item, presignedUrl) {
-      return new Promise((resolve, reject) => {
+      return withRetry(() => new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open("PUT", presignedUrl, true);
         xhr.upload.onprogress = (e) => {
@@ -1743,10 +1798,22 @@
         };
         xhr.onload = () => {
           if (xhr.status >= 200 && xhr.status < 300) resolve();
-          else { const e = new Error("Storage PUT rejected with status: " + xhr.status); e.code = "STORAGE_PUT_FAILED"; reject(e); }
+          else {
+            const e = new Error("Storage PUT rejected with status: " + xhr.status);
+            e.code = "STORAGE_PUT_FAILED";
+            e.status = xhr.status;
+            if (xhr.status >= 400 && xhr.status < 500 && xhr.status !== 408 && xhr.status !== 429) e.noRetry = true;
+            reject(e);
+          }
         };
         xhr.onerror = () => { const e = new Error("Network error during upload"); e.code = "NETWORK_ERROR"; reject(e); };
         xhr.send(item.file);
+      }), {
+        onRetry: () => {
+          item.state = "retrying";
+          item.progress = 0;
+          renderQueue();
+        },
       });
     }
 
@@ -1761,10 +1828,15 @@
         const end = Math.min(item.size, start + partSize);
         const chunk = item.file.slice(start, end);
 
-        const etag = await uploadChunk(chunk, p.presignedUrl, (chunkProgress) => {
+        const etag = await withRetry(() => uploadChunk(chunk, p.presignedUrl, (chunkProgress) => {
           const overallLoaded = start + (chunkProgress * (end - start));
           item.progress = Math.min(90, Math.round((overallLoaded / item.size) * 90));
           renderQueue();
+        }), {
+          onRetry: () => {
+            item.state = "retrying";
+            renderQueue();
+          },
         });
 
         completedParts.push({ PartNumber: p.partNumber, ETag: etag });
@@ -1789,6 +1861,8 @@
           } else {
             const e = new Error("Part PUT rejected: " + xhr.status);
             e.code = "STORAGE_PUT_FAILED";
+            e.status = xhr.status;
+            if (xhr.status >= 400 && xhr.status < 500 && xhr.status !== 408 && xhr.status !== 429) e.noRetry = true;
             reject(e);
           }
         };
@@ -1798,51 +1872,44 @@
     }
 
     async function confirmUpload(item, confirmPayload) {
-      let attempt = 0;
-      while (attempt < 2) {
-        attempt++;
-        try {
-          const res = await fetch(`${API_BASE}/confirm-upload`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(confirmPayload)
-          });
+      return withRetry(async () => {
+        const res = await fetch(`${API_BASE}/confirm-upload`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(confirmPayload)
+        });
 
-          // 4xx client errors (cap, gate, expiry) surface immediately without auto-retry
-          if (res.status >= 400 && res.status < 500) {
-            const data = await res.json().catch(() => ({}));
-            const err = new Error(data.error || "Confirmation failed");
-            err.code = data.code;
-            throw err;
-          }
+        const data = await res.json().catch(() => ({}));
 
-          if (!res.ok) {
-            const errData = await res.json().catch(() => ({}));
-            throw new Error(errData.error || `Server error (${res.status})`);
-          }
-
-          const data = await res.json();
-          if (data.status !== "confirmed") {
-            throw new Error(data.error || "Confirmation failed");
-          }
-          item.needsConversion = Boolean(data.needsConversion);
-          return;
-        } catch (err) {
-          // If 4xx client error, immediately re-throw
-          if (err.code && (err.code.startsWith("EVENT_") || err.code === "GLOBAL_STORAGE_FULL" || err.code === "INVALID_REQUEST")) {
-            throw err;
-          }
-          // On first failure of 5xx or network connection drop, auto-retry once after ~1.5s
-          if (attempt === 1) {
-            console.warn(`Confirm-upload failed (attempt 1), auto-retrying in 1.5s for ${item.name}:`, err.message);
-            item.state = "retrying";
-            renderQueue();
-            await new Promise(r => setTimeout(r, 1500));
-            continue;
+        if (res.status >= 400 && res.status < 500) {
+          const err = new Error(data.error || "Confirmation failed");
+          err.code = data.code;
+          err.status = res.status;
+          if (res.status !== 408 && res.status !== 429) {
+            err.noRetry = true;
           }
           throw err;
         }
-      }
+
+        if (!res.ok) {
+          const err = new Error(data.error || `Server error (${res.status})`);
+          err.status = res.status;
+          throw err;
+        }
+
+        if (data.status !== "confirmed") {
+          const err = new Error(data.error || "Confirmation failed");
+          err.code = data.code;
+          throw err;
+        }
+        item.needsConversion = Boolean(data.needsConversion);
+      }, {
+        onRetry: (attempt, err) => {
+          console.warn(`Confirm-upload failed (attempt ${attempt}), auto-retrying for ${item.name}:`, err.message);
+          item.state = "retrying";
+          renderQueue();
+        },
+      });
     }
 
         // Voice Recording Logic
