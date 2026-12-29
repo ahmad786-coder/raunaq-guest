@@ -369,6 +369,85 @@
       margin-top: 20px;
     }
     /* Voice Message Section */
+    /* G2 Two-Host Side Picker */
+    .side-picker-card {
+      position: relative;
+      z-index: 1;
+      background: var(--card-bg);
+      border: 1.5px solid var(--hairline, var(--border));
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .side-picker-title {
+      font-family: "Playfair Display", "Georgia", serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .side-picker-sub {
+      font-size: 12.5px;
+      color: var(--text-muted, var(--muted, #6B5A5F));
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .side-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .side-btn {
+      padding: 14px 10px;
+      border-radius: var(--btn-radius, 12px);
+      border: 1.5px solid var(--hairline, var(--border));
+      background: var(--soft-rose, #FCF1EC);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .side-btn:hover, .side-btn:focus-visible {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      outline: none;
+    }
+    .side-btn span {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .side-selected-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--btn-radius, 12px);
+      background: var(--soft-rose, #FCF1EC);
+      border: 1px solid var(--hairline, var(--border));
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .side-change-btn {
+      border: 1px solid var(--hairline, var(--border));
+      background: var(--card-bg);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .voice-section {
       margin-top: 24px;
       padding: 18px 16px;
@@ -490,6 +569,27 @@
 
     <div id="closedView" style="display:none;" class="window-notice">
       <div id="closedNoticeText"></div>
+    </div>
+
+    <!-- G2 Two-Host Side Picker (shown ONLY on two-host events before upload controls) -->
+    <div id="sidePickerCard" class="side-picker-card" style="display:none;">
+      <div class="side-picker-title" id="sidePickerTitle">Aap bride ki taraf se hain ya groom ki taraf se?</div>
+      <div class="side-picker-sub" id="sidePickerSub">Choose your side so your photos go privately to that family only.</div>
+      <div class="side-btn-grid">
+        <button type="button" class="side-btn" id="btnSideBride" data-side="bride" onclick="selectSide('bride')">
+          Bride Side
+          <span>Dulhan ki taraf</span>
+        </button>
+        <button type="button" class="side-btn" id="btnSideGroom" data-side="groom" onclick="selectSide('groom')">
+          Groom Side
+          <span>Dulha ki taraf</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="sideSelectedBar" class="side-selected-bar" style="display:none;">
+      <span id="sideSelectedText">Side: Bride</span>
+      <button type="button" class="side-change-btn" id="btnChangeSide" onclick="resetSideSelection()">Change side</button>
     </div>
 
     <div id="mainView" style="display:none;">
@@ -620,6 +720,15 @@
         rerecordNotice: "Audio lost. Please re-record.",
         micError: "Microphone unavailable or permission denied. Please allow microphone access.",
         micUnsupported: "Voice recording is not supported in this browser.",
+        sidePickerTitle: "Aap bride ki taraf se hain ya groom ki taraf se?",
+        sidePickerSub: "Choose your side so your photos go privately to that family only.",
+        brideSideLabel: "Bride Side",
+        brideSideSub: "Dulhan ki taraf",
+        groomSideLabel: "Groom Side",
+        groomSideSub: "Dulha ki taraf",
+        sideSelectedPrefix: "Sharing with:",
+        changeSideBtn: "Change side",
+        sideRequiredErr: "Please choose bride or groom side first.",
       },
       ur: {
         brand: "رونق • Raunaq",
@@ -666,6 +775,15 @@
         rerecordNotice: "آڈیو ضائع ہو گئی۔ براہ کرم دوبارہ ریکارڈ کریں۔",
         micError: "مائیکروفون دستیاب نہیں یا اجازت نہیں ملی۔ براہ کرم مائیک کی اجازت دیں۔",
         micUnsupported: "اس براؤزر میں وائس ریکارڈنگ کی سہولت موجود نہیں ہے۔",
+        sidePickerTitle: "آپ دلہن کی طرف سے ہیں یا دولہا کی طرف سے؟",
+        sidePickerSub: "اپنی طرف منتخب کریں تاکہ آپ کی تصاویر صرف اسی خاندان تک محفوظ جائیں۔",
+        brideSideLabel: "دلہن کی طرف",
+        brideSideSub: "Bride Side",
+        groomSideLabel: "دولہا کی طرف",
+        groomSideSub: "Groom Side",
+        sideSelectedPrefix: "منتخب طرف:",
+        changeSideBtn: "طرف بدلیں",
+        sideRequiredErr: "براہ کرم پہلے دلہن یا دولہا کی طرف منتخب کریں۔",
       }
     };
 
@@ -700,6 +818,94 @@
 
     const API_BASE = "https://qsglzqpecupjemibjoem.supabase.co/functions/v1";
     let validFunctionIds = new Set();
+    let selectedSide = null; // 'bride' | 'groom' for two-host events only
+
+    function renderSideStrings() {
+      const s = STRINGS[currentLang];
+      const titleEl = document.getElementById("sidePickerTitle");
+      if (titleEl) titleEl.innerText = s.sidePickerTitle;
+      const subEl = document.getElementById("sidePickerSub");
+      if (subEl) subEl.innerText = s.sidePickerSub;
+      const brideBtn = document.getElementById("btnSideBride");
+      if (brideBtn) brideBtn.innerHTML = `${s.brideSideLabel}<span>${s.brideSideSub}</span>`;
+      const groomBtn = document.getElementById("btnSideGroom");
+      if (groomBtn) groomBtn.innerHTML = `${s.groomSideLabel}<span>${s.groomSideSub}</span>`;
+      const chgEl = document.getElementById("btnChangeSide");
+      if (chgEl) chgEl.innerText = s.changeSideBtn;
+      const selText = document.getElementById("sideSelectedText");
+      if (selText && selectedSide) {
+        const label = selectedSide === "bride" ? s.brideSideLabel : s.groomSideLabel;
+        selText.innerText = `${s.sideSelectedPrefix} ${label}`;
+      }
+    }
+
+    function populateFunctionsForSide(side) {
+      validFunctionIds.clear();
+      const allFns = (eventData && Array.isArray(eventData.functions)) ? eventData.functions : [];
+      const fns = (eventData && eventData.twoHostMode)
+        ? allFns.filter(f => !f.side || f.side === side)
+        : allFns;
+      const select = document.getElementById("funcSelect");
+      if (fns.length > 0 && select) {
+        fns.forEach(f => validFunctionIds.add(f.id));
+        selectedFunctionObj = fns[0];
+        applyThemeByName(fns[0].name);
+        select.innerHTML = "";
+        fns.forEach(f => {
+          const opt = document.createElement("option");
+          opt.value = f.id;
+          opt.innerText = f.name;
+          opt.setAttribute("data-func-name", f.name);
+          select.appendChild(opt);
+        });
+        select.onchange = function() {
+          selectedFunctionObj = fns.find(f => f.id === select.value) || null;
+          const selectedOpt = select.options[select.selectedIndex];
+          const fName = selectedOpt ? selectedOpt.getAttribute("data-func-name") || selectedOpt.innerText : "";
+          applyThemeByName(fName);
+        };
+        document.getElementById("funcPickerGroup").style.display = "block";
+      } else {
+        selectedFunctionObj = null;
+        if (select) select.innerHTML = "";
+        applyThemeByName((eventData && eventData.title) || "baraat");
+        document.getElementById("funcPickerGroup").style.display = "none";
+      }
+    }
+
+    function selectSide(side) {
+      if (side !== "bride" && side !== "groom") return;
+      selectedSide = side;
+      renderSideStrings();
+      const picker = document.getElementById("sidePickerCard");
+      const bar = document.getElementById("sideSelectedBar");
+      const privCard = document.getElementById("privacyCard");
+      const formSec = document.getElementById("guestFormSection");
+      const voiceSec = document.getElementById("voiceSection");
+      if (picker) picker.style.display = "none";
+      if (bar) bar.style.display = "flex";
+      if (privCard) privCard.style.display = "block";
+      if (formSec) formSec.style.display = "block";
+      if (voiceSec) voiceSec.style.display = "block";
+      populateFunctionsForSide(side);
+    }
+
+    function resetSideSelection() {
+      selectedSide = null;
+      validFunctionIds.clear();
+      const picker = document.getElementById("sidePickerCard");
+      const bar = document.getElementById("sideSelectedBar");
+      const privCard = document.getElementById("privacyCard");
+      const formSec = document.getElementById("guestFormSection");
+      const voiceSec = document.getElementById("voiceSection");
+      if (picker) picker.style.display = "block";
+      if (bar) bar.style.display = "none";
+      if (privCard) privCard.style.display = "none";
+      if (formSec) formSec.style.display = "none";
+      if (voiceSec) voiceSec.style.display = "none";
+    }
+
+
 
     function updateLangToggle() {
       const btn = document.getElementById("langBtn");
@@ -742,6 +948,7 @@
       document.getElementById("btnStopRecordText").innerText = s.btnStopRecordText;
       document.getElementById("btnRerecord").innerText = s.btnRerecord;
       document.getElementById("btnSendAudio").innerText = s.btnSendAudio;
+      renderSideStrings();
       renderQueue();
     }
 
@@ -840,31 +1047,23 @@
           }
         }
 
-        // Functions & Theme Resolution
-        validFunctionIds.clear();
-        if (data.functions && data.functions.length > 0) {
-          data.functions.forEach(f => validFunctionIds.add(f.id));
-          applyThemeByName(data.functions[0].name);
-
-          const select = document.getElementById("funcSelect");
-          select.innerHTML = "";
-          data.functions.forEach(f => {
-            const opt = document.createElement("option");
-            opt.value = f.id;
-            opt.innerText = f.name;
-            opt.setAttribute("data-func-name", f.name);
-            select.appendChild(opt);
-          });
-          select.onchange = function() {
-            const selectedOpt = select.options[select.selectedIndex];
-            const fName = selectedOpt ? selectedOpt.getAttribute("data-func-name") || selectedOpt.innerText : "";
-            applyThemeByName(fName);
-          };
-          // Clearly present the function choice on the page
-          document.getElementById("funcPickerGroup").style.display = "block";
+        // Functions & Theme Resolution (+ G2 Two-Host Side Picker gate)
+        const isClosedForState = Boolean(data.cancelled || data.expired || data.uploadsOpen === false);
+        if (data.twoHostMode && !isClosedForState) {
+          selectedSide = null;
+          renderSideStrings();
+          document.getElementById("sidePickerCard").style.display = "block";
+          document.getElementById("sideSelectedBar").style.display = "none";
+          const _priv = document.getElementById("privacyCard");
+          if (_priv) _priv.style.display = "none";
+          const _gf = document.getElementById("guestFormSection");
+          if (_gf) _gf.style.display = "none";
+          document.getElementById("voiceSection").style.display = "none";
         } else {
-          applyThemeByName(data.title || "baraat");
-          document.getElementById("funcPickerGroup").style.display = "none";
+          selectedSide = null;
+          document.getElementById("sidePickerCard").style.display = "none";
+          document.getElementById("sideSelectedBar").style.display = "none";
+          populateFunctionsForSide(null);
         }
 
         document.getElementById("mainView").style.display = "block";
@@ -1363,6 +1562,13 @@
       const funcSelect = document.getElementById("funcSelect");
       let rawFuncId = funcSelect && funcSelect.value ? funcSelect.value : null;
       const functionId = (rawFuncId && validFunctionIds.has(rawFuncId)) ? rawFuncId : null;
+      const side = (eventData && eventData.twoHostMode) ? selectedSide : null;
+      if (eventData && eventData.twoHostMode && !side) {
+        item.state = "failed";
+        item.errorMessage = STRINGS[currentLang].sideRequiredErr;
+        renderQueue();
+        return;
+      }
 
       try {
         // Strip EXIF client-side for direct JPEG/PNG uploads before signing & PUT
@@ -1380,6 +1586,7 @@
           body: JSON.stringify({
             token: guestToken,
             functionId,
+            ...(side ? { side } : {}),
             fileName: item.fileName || item.name,
             mime: item.mime,
             sizeBytes: item.size,
@@ -1412,6 +1619,7 @@
             mime: item.mime,
             kind: item.kind,
             functionId,
+            ...(side ? { side } : {}),
             guestName,
             uploaderKey: uploaderKey,
           });
@@ -1430,6 +1638,7 @@
             mime: item.mime,
             kind: item.kind,
             functionId,
+            ...(side ? { side } : {}),
             guestName,
             uploaderKey: uploaderKey,
           });
