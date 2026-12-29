@@ -448,6 +448,33 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .upload-consent-note {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-muted, #6B5A5F);
+      text-align: center;
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--card-bg, #FCF1EC);
+      border: 1px solid var(--border, #EADFD6);
+    }
+    .upload-consent-note a,
+    .legal-links a {
+      color: var(--primary, #7A1230);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .legal-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted, #6B5A5F);
+      text-align: center;
+    }
     .voice-section {
       margin-top: 24px;
       padding: 18px 16px;
@@ -628,6 +655,10 @@
         📸 Add Photos & Videos
       </button>
 
+      <p class="upload-consent-note" id="guestConsentLine">
+        By uploading, you confirm you have permission from people shown and agree to Raunaq's draft <a href="./legal.html#privacy">Privacy</a>, <a href="./legal.html#terms">Terms</a> &amp; <a href="./legal.html#purdah">Purdah</a> policies (lawyer review pending).
+      </p>
+
       <div class="voice-section" id="voiceSection">
         <div class="voice-title" id="voiceTitle">🎤 Leave a Voice Message</div>
         
@@ -670,6 +701,13 @@
         <div class="thank-you-title" id="thankYouTitle">Thank you!</div>
         <div id="thankYouText">Your photos are with the host.</div>
       </div>
+      <nav class="legal-links" aria-label="Legal policies (draft)">
+        <a href="./legal.html#privacy">Privacy Policy</a>
+        <a href="./legal.html#terms">Terms</a>
+        <a href="./legal.html#purdah">Media &amp; Purdah</a>
+        <a href="./legal.html#refund">Refund &amp; Cancel (15d)</a>
+        <a href="./legal.html#retention">Data Retention (6m)</a>
+      </nav>
     </div>
   </div>
 
@@ -729,6 +767,7 @@
         sideSelectedPrefix: "Sharing with:",
         changeSideBtn: "Change side",
         sideRequiredErr: "Please choose bride or groom side first.",
+        consentHtml: 'By uploading, you confirm you have permission from people shown and agree to Raunaq\'s draft <a href="./legal.html#privacy">Privacy</a>, <a href="./legal.html#terms">Terms</a> &amp; <a href="./legal.html#purdah">Purdah</a> policies (lawyer review pending).',
       },
       ur: {
         brand: "رونق • Raunaq",
@@ -784,6 +823,7 @@
         sideSelectedPrefix: "منتخب طرف:",
         changeSideBtn: "طرف بدلیں",
         sideRequiredErr: "براہ کرم پہلے دلہن یا دولہا کی طرف منتخب کریں۔",
+        consentHtml: 'اپلوڈ کر کے آپ تصدیق کرتے ہیں کہ تصویر/ویڈیو میں موجود افراد کی اجازت آپ کے پاس ہے اور آپ رونق کی <a href="./legal.html#privacy">پرائیویسی</a>، <a href="./legal.html#terms">شرائط</a> اور <a href="./legal.html#purdah">پردہ پالیسی</a> (مسودہ — وکیل کا جائزہ باقی) سے متفق ہیں۔',
       }
     };
 
@@ -949,6 +989,8 @@
       document.getElementById("btnRerecord").innerText = s.btnRerecord;
       document.getElementById("btnSendAudio").innerText = s.btnSendAudio;
       renderSideStrings();
+      const consentEl = document.getElementById("guestConsentLine");
+      if (consentEl && s.consentHtml) consentEl.innerHTML = s.consentHtml;
       renderQueue();
     }
 

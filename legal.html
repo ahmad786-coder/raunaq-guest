@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raunaq — Legal &amp; Purdah Policies (Draft)</title>
+  <style>
+    :root {
+      --bg: #FFFBF3;
+      --card: #FFFFFF;
+      --soft-rose: #FCF1EC;
+      --border: #EADFD6;
+      --primary: #7A1230;
+      --gold: #B8914A;
+      --ink: #241A1E;
+      --muted: #6B5A5F;
+      --warn-bg: #FFFBEB;
+      --warn-border: #F59E0B;
+      --warn-text: #92400E;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    header {
+      background: linear-gradient(180deg, #630B26 0%, #3A0716 100%);
+      color: #FFFBF3;
+      padding: 22px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--gold);
+      margin-bottom: 16px;
+    }
+    header .eyebrow {
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #E7C982;
+      margin-bottom: 6px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-family: Georgia, "Playfair Display", serif;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: #E7C982;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .draft-banner {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .draft-banner strong { display: block; margin-bottom: 4px; }
+    .urdu {
+      direction: rtl;
+      text-align: right;
+      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", Tahoma, sans-serif;
+      line-height: 1.9;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    nav a {
+      background: var(--soft-rose);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      scroll-margin-top: 16px;
+    }
+    section h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      color: var(--primary);
+      font-family: Georgia, "Playfair Display", serif;
+    }
+    .ur-summary {
+      background: var(--soft-rose);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+      font-size: 13px;
+      color: var(--primary);
+    }
+    ul { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+    li { margin-bottom: 6px; }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Raunaq — Shadi Album • Legal &amp; Purdah</div>
+      <h1>Legal &amp; Privacy Policies (Draft)</h1>
+      <div class="urdu" style="font-size:13px;color:#F7E9C6;">قانونی دستاویزات اور پردہ پالیسیاں (مسودہ)</div>
+      <a class="back-link" href="./index.html" onclick="if (history.length > 1) { history.back(); return false; }">← Back to Upload Page / واپس جائیں</a>
+    </header>
+
+    <div class="draft-banner" id="draftNotice">
+      <strong>DRAFT ONLY — Lawyer review is pending before public launch.</strong>
+      <div class="urdu">مسودہ (DRAFT) — عوامی لانچ سے پہلے وکیل کا جائزہ باقی ہے۔ یہ حتمی قانونی مشورہ نہیں ہے۔</div>
+    </div>
+
+    <nav aria-label="Legal sections">
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#terms">Terms</a>
+      <a href="#purdah">Media &amp; Purdah</a>
+      <a href="#refund">Refund &amp; Cancellation</a>
+      <a href="#retention">Data Retention</a>
+      <a href="#consent">Guest Consent</a>
+    </nav>
+
+    <section id="privacy">
+      <h2>Privacy Policy (Draft)</h2>
+      <div class="ur-summary urdu">رونق صرف میزبان کا ای میل اور مہمانوں کی اپلوڈ کردہ تصاویر و ویڈیوز محفوظ کرتا ہے۔ مہمان کسی دوسرے کا ڈیٹا نہیں دیکھ سکتے۔ ہم آپ کا ڈیٹا کبھی فروخت نہیں کرتے۔</div>
+      <ul>
+        <li><strong>What we collect:</strong> Host email, event media uploaded by guests, optional guest name, and manual payment verification proof. Never card numbers or bank passwords.</li>
+        <li><strong>Upload-only guest flow:</strong> Guests can only upload — never browse, list, or download anyone else's media.</li>
+        <li><strong>Storage &amp; metadata:</strong> Stored in encrypted cloud infrastructure (Backblaze B2 &amp; Supabase). EXIF GPS location metadata is stripped from supported photos on upload.</li>
+        <li><strong>No data selling:</strong> Wedding memories are never sold or shared with advertisers.</li>
+      </ul>
+    </section>
+
+    <section id="terms">
+      <h2>Terms of Service (Draft)</h2>
+      <div class="ur-summary urdu">جو بھی میڈیا اپلوڈ کیا جائے، اپلوڈر تصدیق کرتا ہے کہ اسے شیئر کرنے کا حق حاصل ہے۔ میزبان اپنی تقریب کے مواد کا خود ذمہ دار ہے۔</div>
+      <ul>
+        <li>Raunaq is a private hosting intermediary and claims no ownership over uploaded wedding memories.</li>
+        <li>Uploaders confirm they have permission from people shown and will not upload unlawful or non-consensual content.</li>
+        <li>Event hosts control approval, hiding, and permanent deletion of media in their album.</li>
+      </ul>
+    </section>
+
+    <section id="purdah">
+      <h2>Media &amp; Purdah Policy (Draft)</h2>
+      <div class="ur-summary urdu">نجی / خواتین تقریبات لائیو وال پر کبھی نہیں دکھائی جاتیں۔ دلہن اور دولہا کی الگ سائیڈز مکمل طور پر علیحدہ رہتی ہیں۔</div>
+      <ul>
+        <li><strong>Approval-before-display:</strong> When enabled, guest uploads remain hidden until approved by the host.</li>
+        <li><strong>Private / Ladies functions:</strong> Permanently excluded from the Live Wall and projector displays.</li>
+        <li><strong>Two-host separation:</strong> Bride-side and Groom-side hosts are isolated in database security (RLS) and cannot see each other's uploads.</li>
+        <li><strong>Host-only downloads:</strong> Only the authenticated host can download original files or ZIP archives.</li>
+      </ul>
+    </section>
+
+    <section id="refund">
+      <h2>Refund &amp; Cancellation Policy (Draft — 15-Day Purge Rule)</h2>
+      <div class="ur-summary urdu">تقریب منسوخ کرنے پر اپلوڈز اور لائیو وال فوراً بند ہو جاتے ہیں۔ میزبان کے پاس 15 دن ہوتے ہیں کہ اپنی تصاویر محفوظ کر لے، جس کے بعد تمام میڈیا مستقل حذف کر دیا جاتا ہے۔</div>
+      <ul>
+        <li><strong>Cancellation:</strong> Uploads and Live Wall stop immediately. Host gallery &amp; ZIP downloads stay open for <strong>15 days</strong> before permanent media purge.</li>
+        <li><strong>Rejected claims:</strong> Payment claim records are never deleted; rejected events stay inactive and hosts may resubmit with a corrected receipt.</li>
+        <li><strong>Refunds (pending lawyer review):</strong> Duplicate/overpaid transfers or unactivated events may request review within 7 days via WhatsApp (03281728103) or email (musicmagician9@gmail.com).</li>
+      </ul>
+    </section>
+
+    <section id="retention">
+      <h2>Data Retention Policy (Draft — 6 Months + ZIP Grace)</h2>
+      <div class="ur-summary urdu">ہر تقریب کا میڈیا 6 ماہ تک محفوظ رہتا ہے۔ ختم ہونے کے بعد 14 دن کی اضافی مہلت دی جاتی ہے تاکہ میزبان ZIP فائل ڈاؤن لوڈ کر سکے۔</div>
+      <ul>
+        <li><strong>6-month retention:</strong> Event media is stored for 6 months from the wedding date (or active package retention period).</li>
+        <li><strong>14-day ZIP grace period:</strong> After expiry, a 14-day grace window lets the host download a full-resolution ZIP archive before automated purge.</li>
+        <li><strong>Account deletion:</strong> 14-day recovery window before permanent purge; verified payment records remain anonymised for accounting.</li>
+      </ul>
+    </section>
+
+    <section id="consent">
+      <h2>Guest Upload Consent (Draft)</h2>
+      <div class="ur-summary urdu">اپلوڈ کر کے آپ تصدیق کرتے ہیں کہ تصویر/ویڈیو میں موجود افراد کی اجازت آپ کے پاس ہے اور آپ رونق کی پرائیویسی، شرائط اور پردہ پالیسی (مسودہ — وکیل کا جائزہ باقی) سے متفق ہیں۔</div>
+      <ul>
+        <li>By uploading photos, videos, or voice notes, you confirm you have permission from people shown and agree to Raunaq's draft Privacy, Terms &amp; Purdah policies (lawyer review pending).</li>
+      </ul>
+    </section>
+
+    <footer>
+      Contact: WhatsApp 03281728103 • musicmagician9@gmail.com<br>
+      Draft documents pending lawyer review before public launch.
+    </footer>
+  </div>
+</body>
+</html>
